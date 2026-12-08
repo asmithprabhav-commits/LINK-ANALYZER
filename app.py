@@ -11,14 +11,13 @@ def _cell(text) -> str:
     return str(text).replace("|", "\\|").replace("\n", " ").replace("<", "&lt;")
 
 
-st.set_page_config(page_title="Phishing URL Analyzer", page_icon="🛡️")
-st.title("🛡️ Phishing URL Analyzer")
-st.write("Paste a suspicious link to check it for common phishing indicators. "
-         "Nothing is opened in your browser; the optional online checks only read the site's certificate and "
-         "domain registration.")
+st.set_page_config(page_title="Link Analyzer")
+st.title("Link Analyzer")
+st.write("Paste a URL to see which parts of the address raise flags. The score comes from a set of rules.")
 
 url = st.text_input("URL", placeholder="https://example.com/login", max_chars=2048)
-online = st.checkbox("Also run online checks (SSL certificate, domain age, reputation)")
+online = st.checkbox("Run online checks", help="Checks DNS, domain age, and the HTTPS certificate where available. "
+                     "If Google Safe Browsing is configured, it receives the URL.")
 
 if st.button("Analyze", type="primary"):
     if not url.strip():

@@ -1,69 +1,51 @@
+"""Streamlit front end for phishscan.  Run:  streamlit run app.py"""
+
 import streamlit as st
-import re
-from urllib.parse import urlparse
-# To humlog ko common pattern notice karne ke liye function bnana hoga 
 
-def scan_url(link):
-    total_risk = 0
-    red_flags = []
-    # ab raw ip check karwana hoga kyunki phishing sites kabhi kabhi domain name ki jagah ip address use karte h
-    if re.search(r'\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}', link):
-        total_risk += 30
-        red_flags.append("Contains an IP address instead of a domain name.")
-    # ab @ bhi check karwana h kyunki phishing sites kabhi kabhi @ symbol use karte h jisse wo apne true destination ko mask kar sake
-    if "@" in link:
-        total_risk += 20
-        red_flags.append("Contains '@' symbol (often used to mask the true destination).")
-
-    #phishing sites m most common pattern h ki wo domain name m hyphen use karte h jisse wo apne true domain ko mask kar sake
-    parsed = urlparse(link)
-    if parsed.netloc and "-" in parsed.netloc:
-        total_risk += 10
-        red_flags.append("Domain contains hyphens (common in phishing).")
-
-    # 4. lambe url ko check krna 
-    if len(link) > 75:
-        total_risk += 10
-        red_flags.append("URL is unusually long.")
-
-    # basic http check kyunki encryption nhi hoga to phishing sites m mostly http use karte h
-    if not link.startswith("https"):
-        total_risk += 20
-        red_flags.append("Does not use secure HTTPS encryption.")
-
-    return total_risk, red_flags
+from phishscan import analyze
+from phishscan.report import to_html, to_markdown
 
 
-#AB ISKO WEB P DEPLOY KRNE KE LIYE STREAMLIT KA USE KARNA HAI
+def _cell(text) -> str:
+    """Make untrusted text safe inside a Markdown table cell."""
+    return str(text).replace("|", "\\|").replace("\n", " ").replace("<", "&lt;")
 
-st.set_page_config(page_title="URL Security Scanner", page_icon="🛡️")
 
+st.set_page_config(page_title="Phishing URL Analyzer", page_icon="🛡️")
 st.title("🛡️ Phishing URL Analyzer")
-st.write("Paste a suspicious link below to scan it for common phishing indicators.")
+st.write("Paste a suspicious link to check it for common phishing indicators. "
+         "Nothing is opened in your browser; the optional online checks only read the site's certificate and "
+         "domain registration.")
 
-#USER SE URL LO
-url_input = st.text_input("Enter URL here:", placeholder="http://example.com")
+url = st.text_input("URL", placeholder="https://example.com/login", max_chars=2048)
+online = st.checkbox("Also run online checks (SSL certificate, domain age, reputation)")
 
-if st.button("Scan URL"):
-    # DKHO KI KUCH TYPE KI URL HAI YA NHI
-    if url_input:
-        st.write("### Analysis Results:")
-        
-        #UPER SE SCANNING FUNCTION KO CALL KARO
-        score, warnings = scan_url(url_input)
-        
-        #FINAL CONCLUSION DIKHA DO
-        if score == 0:
-            st.success("✅ **Risk Score: 0/100** - URL looks clean based on basic metrics.")
-        elif score < 40:
-            st.warning(f"⚠️ **Risk Score: {score}/100** - Proceed with caution.")
-        else:
-            st.error(f"🚨 **Risk Score: {score}/100** - HIGH RISK. Do not click this link.")
-        
-        # Print karwana hoga ki kya warning to trigger kr rha
-        if warnings:
-            st.write("**Detected Threat Indicators:**")
-            for w in warnings:
-                st.write(f"- {w}")
+if st.button("Analyze", type="primary"):
+    if not url.strip():
+        st.error("Please enter a URL first.")
     else:
-        st.error("Please enter a valid URL first.")
+        try:
+            r = analyze(url, online_checks=online)
+        except ValueError as exc:
+            st.error(f"Could not analyze this URL: {exc}")
+        else:
+            show = {"high": st.error, "medium": st.warning, "low": st.success}[r.level]
+            show(f"**Risk score: {r.score}/100 ({r.level.upper()})**: {r.verdict}")
+            st.caption(f"Domain: `{r.registrable_domain}` · checks run: {', '.join(r.checks)}")
+            if r.findings:
+                st.subheader("Why")
+                rows = ["| Points | Check | Reason | Evidence |", "|---:|---|---|---|"]
+                rows += [f"| {f.points} | `{f.id}` | {_cell(f.message)} | {_cell(f.evidence)} |" for f in r.findings]
+                st.markdown("\n".join(rows))
+            for note in r.notes:
+                st.info(note)
+            if r.ssl:
+                st.subheader("Certificate")
+                st.json(r.ssl)
+            if r.domain:
+                st.subheader("Domain registration")
+                st.json(r.domain)
+            c1, c2 = st.columns(2)
+            c1.download_button("Download HTML report", to_html(r), file_name="url-report.html", mime="text/html")
+            c2.download_button("Download Markdown report", to_markdown(r), file_name="url-report.md",
+                               mime="text/markdown")

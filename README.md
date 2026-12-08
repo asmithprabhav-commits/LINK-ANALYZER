@@ -1,8 +1,8 @@
 # Link Analyzer
 
-This started as a Streamlit page with five URL checks. The same checker now runs from the terminal, the Streamlit page, and a small FastAPI app.
+I started Link Analyzer to see how much I could tell about a suspicious link just by reading the address. The first version was one Streamlit file with five checks. I used AI to help expand the prototype, and the Streamlit app, CLI, and FastAPI service now share the same checker. [First version](https://github.com/asmithprabhav-commits/LINK-ANALYZER/blob/8611fc82a61b929a1609e324408c6e87b0784d4c/ANALYZER.py)
 
-One thing the first version got wrong was treating a version number in a path as an IP address. Now the checker splits the URL into its parts first and checks for an IP only in the hostname. Each finding says what matched and how many points it added.
+The original IP check searched the whole URL, so a version number like `1.2.3.4` in a path could trigger it. The checker now looks for IP addresses in the hostname, and there's a test for that case. [Test](tests/test_phishscan.py#L37)
 
 ## Run it
 

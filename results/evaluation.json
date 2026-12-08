@@ -1,0 +1,123 @@
+{
+  "date": "2026-12-08T10:28:46+00:00",
+  "mode": "offline lexical checks only",
+  "datasets": {
+    "dev_phishing": {
+      "source": "https://openphish.com/feed.txt",
+      "urls": 300,
+      "unparseable": 0
+    },
+    "test_phishing": {
+      "source": "https://phishunt.io/feed.txt",
+      "urls": 790,
+      "unparseable": 0,
+      "note": "held out; URLs also in the dev set removed"
+    },
+    "benign": {
+      "source": "Tranco top 500 homepages",
+      "urls": 500,
+      "unparseable": 0
+    }
+  },
+  "dev": {
+    "medium": {
+      "threshold": 25,
+      "tp": 131,
+      "fp": 0,
+      "fn": 169,
+      "tn": 500,
+      "precision": 1.0,
+      "recall": 0.437,
+      "false_positive_rate": 0.0,
+      "f1": 0.608
+    },
+    "high": {
+      "threshold": 50,
+      "tp": 18,
+      "fp": 0,
+      "fn": 282,
+      "tn": 500,
+      "precision": 1.0,
+      "recall": 0.06,
+      "false_positive_rate": 0.0,
+      "f1": 0.113
+    }
+  },
+  "test": {
+    "medium": {
+      "threshold": 25,
+      "tp": 493,
+      "fp": 8,
+      "fn": 297,
+      "tn": 992,
+      "precision": 0.984,
+      "recall": 0.624,
+      "false_positive_rate": 0.008,
+      "f1": 0.764
+    },
+    "high": {
+      "threshold": 50,
+      "tp": 111,
+      "fp": 0,
+      "fn": 679,
+      "tn": 1000,
+      "precision": 1.0,
+      "recall": 0.141,
+      "false_positive_rate": 0.0,
+      "f1": 0.246
+    }
+  },
+  "benign_sets": {
+    "dev": "Tranco ranks 1-500",
+    "test": "Tranco ranks 501-1500",
+    "test_unparseable": 0
+  },
+  "mean_score": {
+    "dev_phishing": 20.1,
+    "test_phishing": 28.8,
+    "benign_dev": 0.8,
+    "benign_test": 0.7
+  },
+  "rule_hit_rate": {
+    "abused_tld": {
+      "phishing": 0.09,
+      "benign": 0.002
+    },
+    "brand_impersonation": {
+      "phishing": 0.12,
+      "benign": 0.0
+    },
+    "deep_subdomain": {
+      "phishing": 0.007,
+      "benign": 0.0
+    },
+    "free_hosting": {
+      "phishing": 0.67,
+      "benign": 0.016
+    },
+    "hyphenated_domain": {
+      "phishing": 0.09,
+      "benign": 0.086
+    },
+    "long_url": {
+      "phishing": 0.063,
+      "benign": 0.0
+    },
+    "no_https": {
+      "phishing": 0.433,
+      "benign": 0.0
+    },
+    "sensitive_words": {
+      "phishing": 0.04,
+      "benign": 0.0
+    },
+    "shortener": {
+      "phishing": 0.0,
+      "benign": 0.008
+    },
+    "typosquat": {
+      "phishing": 0.003,
+      "benign": 0.0
+    }
+  }
+}

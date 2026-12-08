@@ -56,7 +56,7 @@ flowchart LR
 
 ## Getting started
 
-Requires Python 3.10 or newer.
+Requires Python 3.11 or newer (current FastAPI releases need it).
 
 ```bash
 git clone https://github.com/asmithprabhav-commits/LINK-ANALYZER.git
@@ -196,7 +196,7 @@ pytest -v
 - **Report escaping, CLI exit codes, API endpoints and validation.**
 - **The Streamlit page,** run headlessly with `streamlit.testing`.
 
-CI runs everything on Python 3.10, 3.11 and 3.12, plus `ruff`, a `pip-audit` dependency scan, CodeQL code scanning, and a Docker build with an API smoke test.
+CI runs everything on Python 3.11, 3.12 and 3.13, plus `ruff`, a `pip-audit` dependency scan, CodeQL code scanning, and a Docker build with an API smoke test.
 
 Latest local run: `55 passed` (Python 3.12, Windows). The API was also checked under uvicorn with real HTTP requests. The Docker image is built only in CI, because Docker isn't installed on the author's machine.
 

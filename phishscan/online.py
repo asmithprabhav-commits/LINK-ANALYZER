@@ -42,6 +42,7 @@ def inspect_certificate(host: str, port: int = 443, now: datetime | None = None)
     now = now or datetime.now(timezone.utc)
     addr = resolve_public(host, port)[0]
     ctx = ssl.create_default_context()
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_2  # TLS 1.0/1.1 are obsolete; offering only those is itself a red flag
     try:
         with socket.create_connection((addr, port), timeout=TIMEOUT) as sock, \
                 ctx.wrap_socket(sock, server_hostname=host) as tls:
